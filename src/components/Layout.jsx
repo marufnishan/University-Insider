@@ -115,16 +115,16 @@ function BreakingBar() {
 }
 
 function Newsletter() {
-  const { save, data } = useStore()
+  const { subscribe } = useStore()
   const [msg, setMsg] = useState('')
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     const form = e.currentTarget
     const email = new FormData(form).get('email').trim().toLowerCase()
-    if (data.subscribers.some((s) => s.email === email)) return setMsg('This address is already on the list.')
-    if (!save('subscribers', { email, date: new Date().toISOString() }, email)) return setMsg('Could not save your address. Please try again.')
+    setMsg('Saving…')
+    if (!await subscribe(email)) return setMsg('Could not save your address. Please try again.')
     form.reset()
-    setMsg('Saved. Preview version: the address is stored in this browser only.')
+    setMsg('Thank you. You are on the list.')
   }
   return (
     <form className="newsletter" onSubmit={submit}>

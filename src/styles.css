@@ -398,3 +398,5 @@ img.emblem { background: #fff; }
   .ticker li { white-space: normal; }
   .ticker ul[aria-hidden], .breaking button { display: none; }
 }
+.site-status { min-height: 60vh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 40px 20px; text-align: center; }
+.btn:disabled { opacity: .65; cursor: progress; }

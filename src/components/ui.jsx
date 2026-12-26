@@ -14,6 +14,7 @@ export const small = (src) => {
 export const withArticle = (name) => (/^(United |Netherlands|Philippines|Maldives|Czech Republic)/.test(name) ? `the ${name}` : name)
 
 export const formatDate = (d) => {
+  if (!d) return ''
   const date = new Date(`${d}T00:00:00`)
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 }
@@ -203,21 +204,23 @@ export function Share({ title }) {
 }
 
 export function InquiryForm({ destination = '' }) {
-  const { live, save } = useStore()
+  const { live, sendInquiry } = useStore()
   const [state, setState] = useState('')
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
+    if (state === 'busy') return
     const form = e.currentTarget
     const values = Object.fromEntries(new FormData(form))
-    const ok = save('inquiries', { ...values, date: new Date().toISOString(), handled: false }, values.name)
+    setState('busy')
+    const ok = await sendInquiry(values)
     if (ok) form.reset()
     setState(ok ? 'ok' : 'error')
   }
   return (
     <form className="form inquiry" onSubmit={submit}>
-      <label className="full">Full name<input name="name" required autoComplete="name" /></label>
+      <label className="full">Full name<input name="name" required maxLength="200" autoComplete="name" /></label>
       <label>Email address<input name="email" type="email" required autoComplete="email" /></label>
-      <label>Phone number<input name="phone" type="tel" required autoComplete="tel" /></label>
+      <label>Phone number<input name="phone" type="tel" required maxLength="50" autoComplete="tel" /></label>
       <label>Preferred study destination
         <select name="destination" required defaultValue={destination}>
           <option value="">Select a country</option>
@@ -228,12 +231,12 @@ export function InquiryForm({ destination = '' }) {
       <label>Intended degree level
         <select name="level" required defaultValue=""><option value="">Select a level</option>{LEVELS.map((l) => <option key={l}>{l}</option>)}</select>
       </label>
-      <label className="full">Message or inquiry<textarea name="message" rows="4" required /></label>
+      <label className="full">Message or inquiry<textarea name="message" rows="4" required maxLength="5000" /></label>
       <div className="full">
-        <button className="btn">Send inquiry</button>
+        <button className="btn" disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : 'Send inquiry'}</button>
         <p role="status" className="form-note">
-          {state === 'ok' && 'Inquiry saved. Preview version: it appears in this browser’s admin panel and is not emailed to anyone yet.'}
-          {state === 'error' && 'Your inquiry could not be saved. Please contact us by email instead.'}
+          {state === 'ok' && 'Thank you. Your inquiry has been sent.'}
+          {state === 'error' && 'Your inquiry could not be sent. Please try again, or contact us by email.'}
         </p>
       </div>
     </form>
