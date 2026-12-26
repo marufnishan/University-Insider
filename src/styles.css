@@ -76,17 +76,18 @@ button, input, select, textarea { font: inherit; }
 .flag { width: 28px; height: 19px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgba(20, 43, 73, .15); flex: none; }
 .flag.large { width: 60px; height: 40px; margin-bottom: 16px; }
 
-.breaking { background: #0d1f38; color: #fff; font-size: .875rem; }
-.breaking .wrap { display: flex; align-items: center; gap: 16px; padding-block: 5px; }
-.breaking strong { display: flex; align-items: center; gap: 8px; color: #e6cd77; }
+.breaking { margin-top: 48px; font-size: .9375rem; }
+.breaking + .section { padding-top: 40px; }
+.breaking > div { display: flex; align-items: center; gap: 16px; padding: 8px 10px 8px 18px; background: #fbf5e1; color: var(--navy); border: 1px solid #ecdfb0; border-radius: 10px; }
+.breaking strong { display: flex; align-items: center; gap: 10px; }
 .breaking strong::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
 .ticker { display: flex; flex: 1; min-width: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 24px calc(100% - 24px), transparent); }
 .ticker ul { display: flex; flex: none; min-width: 100%; margin: 0; padding: 0; list-style: none; animation: ticker 20s linear infinite; }
 .ticker li { white-space: nowrap; padding-right: 72px; }
 .ticker:hover ul, .paused .ticker ul { animation-play-state: paused; }
 @keyframes ticker { to { transform: translateX(-100%); } }
-.breaking button { display: grid; place-items: center; width: 28px; height: 28px; background: none; border: 0; border-radius: 50%; color: #fff; cursor: pointer; }
-.breaking button:hover { background: rgba(255, 255, 255, .16); }
+.breaking button { display: grid; place-items: center; width: 28px; height: 28px; background: none; border: 0; border-radius: 50%; color: var(--navy); cursor: pointer; }
+.breaking button:hover { background: rgba(20, 43, 73, .1); }
 
 /* Hero and page heads */
 .hero { position: relative; display: flex; align-items: center; min-height: min(620px, 74vh); background: var(--navy); color: #fff; }

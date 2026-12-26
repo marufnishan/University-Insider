@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '../store'
 import { LEVELS, SUBJECTS } from '../data/seed'
 import { CountryCard, Deadlines, GuideCard, InquiryForm, NewsCard, SectionHead, Seo, UniversityCard } from '../components/ui'
+import { BreakingBar } from '../components/Layout'
 import { SpotlightCard } from './Spotlight'
 
 const featured = (list) => list.filter((i) => i.featured)
@@ -49,6 +50,7 @@ export default function Home() {
         </div>
       </section>
       <div className="wrap finder-wrap"><Finder /></div>
+      <BreakingBar />
 
       <div className="wrap section news-layout">
         <section>

@@ -94,7 +94,7 @@ function Header() {
   )
 }
 
-function BreakingBar() {
+export function BreakingBar() {
   const items = useStore().data.settings.breaking
   const [paused, setPaused] = useState(false)
   if (!items.length) return null
@@ -106,8 +106,8 @@ function BreakingBar() {
     </ul>
   )
   return (
-    <section className={paused ? 'breaking paused' : 'breaking'} aria-label="Breaking news">
-      <div className="wrap">
+    <section className={paused ? 'wrap breaking paused' : 'wrap breaking'} aria-label="Breaking news">
+      <div>
         <strong>Breaking</strong>
         {/* The second copy follows the first so the loop has no gap. */}
         <div className="ticker">{group(false)}{group(true)}</div>
@@ -177,7 +177,6 @@ export default function Layout({ children }) {
   return (
     <>
       <a className="skip" href="#content">Skip to content</a>
-      <BreakingBar />
       <Header />
       <main id="content">{children}</main>
       <Footer />
