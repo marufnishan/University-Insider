@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useStore } from '../store'
+import SearchBox from './SearchBox'
 import { NEWS_CATEGORIES } from '../data/seed'
 
 export function Logo() {
@@ -31,7 +32,6 @@ function Header() {
   const [open, setOpen] = useState(false)
   const [menu, setMenu] = useState(null)
   const location = useLocation()
-  const navigate = useNavigate()
   useEffect(() => { setOpen(false); setMenu(null) }, [location])
 
   const nav = [
@@ -47,20 +47,12 @@ function Header() {
   ]
 
   const query = location.pathname === '/search' ? new URLSearchParams(location.search).get('q') ?? '' : ''
-  const submit = (e) => {
-    e.preventDefault()
-    const q = new FormData(e.currentTarget).get('q').trim()
-    if (q) navigate(`/search?q=${encodeURIComponent(q)}`)
-  }
 
   return (
     <header className="header" onKeyDown={(e) => e.key === 'Escape' && (setMenu(null), setOpen(false))}>
       <div className="wrap header-top">
         <Logo />
-        <form className="site-search" role="search" onSubmit={submit}>
-          <input key={query} defaultValue={query} type="search" name="q" placeholder="Search countries, universities, news" aria-label="Search the website" />
-          <button>Search</button>
-        </form>
+        <SearchBox key={query} initial={query} />
         <button className="menu-toggle" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
       </div>
       <nav id="main-nav" className={open ? 'nav open' : 'nav'} aria-label="Main">

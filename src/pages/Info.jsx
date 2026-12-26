@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store'
+import { searchSite } from '../search'
 import { InquiryForm, PageHead, QuickLinks, SectionHead, Seo, small } from '../components/ui'
 import { SocialLinks, whatsappUrl } from '../components/Layout'
 
@@ -136,18 +137,7 @@ export function Search() {
   const { live } = useStore()
   const [params] = useSearchParams()
   const q = (params.get('q') ?? '').trim()
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean)
-  const find = (type, list, path, title, fields) => words.length ? list
-    .filter((i) => { const text = fields.map((f) => [i[f]].flat().join(' ')).join(' ').toLowerCase(); return words.every((w) => text.includes(w)) })
-    .map((i) => ({ type, title: i[title], text: i.excerpt ?? i.intro ?? i.bio ?? i.description ?? i.city, to: path + i.id })) : []
-  const results = [
-    ...find('Country', live.countries, '/countries/', 'name', ['name', 'intro', 'overview', 'programmes']),
-    ...find('University', live.universities, '/universities/', 'name', ['name', 'city', 'subjects', 'programmes', 'country']),
-    ...find('News', live.news, '/news/', 'title', ['title', 'excerpt', 'category', 'country']),
-    ...find('Scholarship', live.scholarships, '/resources#', 'title', ['title', 'description', 'country', 'level']),
-    ...find('Guide', live.guides, '/guides/', 'title', ['title', 'excerpt', 'topic', 'body']),
-    ...find('Academic', live.profiles, '/spotlight/', 'name', ['name', 'university', 'field', 'bio']),
-  ]
+  const results = searchSite(live, q)
   return (
     <>
       <Seo title={q ? `Search: ${q}` : 'Search'} noindex />
