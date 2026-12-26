@@ -5,23 +5,43 @@ import { Deadlines, GuideCard, NewsCard, PageHead, SectionHead, Seo, Share, form
 import { NotFound } from './Info'
 
 export function News() {
-  const { live } = useStore()
+  const { live, countryName } = useStore()
   const [params, setParams] = useSearchParams()
   const category = params.get('category') ?? ''
   const country = params.get('country') ?? ''
   const set = (k, v) => setParams((p) => { v ? p.set(k, v) : p.delete(k); return p }, { replace: true })
-  const items = live.news.filter((n) => (!category || n.category === category) && (!country || n.country === country))
+  const match = (cat, place) => live.news.filter((n) => (!cat || n.category === cat) && (!place || n.country === place))
+  const items = match(category, country)
+  const place = countryName(country)
+  // Each option shows how many updates it would give with the other filter as it is.
+  const topicOption = (c) => <option key={c} value={c}>{c} ({match(c, country).length})</option>
+  const nearby = live.news.filter((n) => n.category === category || n.country === country).slice(0, 3)
+  const byCountry = match('', country).length
+  const byTopic = match(category, '').length
   return (
     <>
       <Seo title="News & Updates" description="Embassy announcements, student visa updates, admissions news and policy changes." />
       <PageHead title="News & Updates" text="Embassy announcements, visa changes, admissions news and deadlines." />
       <div className="wrap section">
         <form className="form filters row" aria-label="Filter news" onSubmit={(e) => e.preventDefault()}>
-          <label>Topic<select value={category} onChange={(e) => set('category', e.target.value)}><option value="">All topics</option>{NEWS_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-          <label>Country<select value={country} onChange={(e) => set('country', e.target.value)}><option value="">All countries</option>{live.countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <label>Topic<select value={category} onChange={(e) => set('category', e.target.value)}><option value="">All topics</option>{NEWS_CATEGORIES.map(topicOption)}</select></label>
+          <label>Country<select value={country} onChange={(e) => set('country', e.target.value)}><option value="">All countries</option>{live.countries.map((c) => <option key={c.id} value={c.id}>{c.name} ({match(category, c.id).length})</option>)}</select></label>
         </form>
         <h2 className="sr">Articles</h2>
-        {items.length ? <div className="grid three">{items.map((n) => <NewsCard key={n.id} item={n} />)}</div> : <p className="notice">No updates match these filters yet.</p>}
+        {items.length ? <div className="grid three">{items.map((n) => <NewsCard key={n.id} item={n} />)}</div> : (
+          <>
+            <div className="empty-news">
+              <h2>No {category ? `“${category}” ` : ''}updates{country ? ` for ${place}` : ''} yet</h2>
+              <p>New updates appear here as soon as they are published.</p>
+              <div>
+                {category && country && byCountry > 0 && <button className="btn" onClick={() => set('category', '')}>All {place} news ({byCountry})</button>}
+                {category && country && byTopic > 0 && <button className="btn" onClick={() => set('country', '')}>{category} in all countries ({byTopic})</button>}
+                {(category || country) && <button className="btn light" onClick={() => setParams({}, { replace: true })}>Clear filters</button>}
+              </div>
+            </div>
+            {nearby.length > 0 && <><h2>Related updates</h2><div className="grid three">{nearby.map((n) => <NewsCard key={n.id} item={n} />)}</div></>}
+          </>
+        )}
       </div>
     </>
   )
@@ -35,7 +55,7 @@ function ArticleBody({ item, meta, children }) {
         <p className="tag">{item.category ?? item.topic}</p>
         <h1>{item.title}</h1>
         <p className="meta">{meta}</p>
-        <img src={item.image} alt="" />
+        {item.image && <img src={item.image} alt="" />}
         <div className="prose">{item.body.map((p, i) => <p key={i}>{p}</p>)}</div>
         <Share key={item.id} title={item.title} />
       </article>

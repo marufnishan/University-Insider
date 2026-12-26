@@ -124,6 +124,8 @@ button, input, select, textarea { font: inherit; }
 .more { font-weight: 600; }
 .more:hover, .section-head > a:hover { text-decoration: underline; }
 .thumb { overflow: hidden; border-radius: 10px; background: var(--line); }
+.no-photo { display: block; width: 100%; height: 100%; min-height: 60px; background: var(--navy) url('/globe.svg') no-repeat right -20% center / auto 170%; }
+.country-card > .no-photo { position: absolute; inset: 0; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
 article:hover > .thumb img { transform: scale(1.04); }
 h3 a { color: inherit; text-decoration: none; }
@@ -301,6 +303,9 @@ img.emblem { background: #fff; }
 .facts dl { width: 100%; margin: 0; }
 .prose > p { max-width: 68ch; }
 .prose h2:not(:first-child) { margin-top: 1.6em; }
+.empty-news { text-align: center; padding: 44px 20px; margin-bottom: 48px; background: var(--grey); border-radius: 12px; }
+.empty-news h2 { font-size: 1.5rem; margin-bottom: 8px; }
+.empty-news > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
 .article { max-width: 860px; }
 .article h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
 .article > img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-block: 20px 28px; }

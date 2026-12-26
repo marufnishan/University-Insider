@@ -61,6 +61,9 @@ export function QuickLinks() {
   )
 }
 
+// A photo, or a plain branded panel when none has been uploaded.
+export const Photo = ({ src }) => (src ? <img src={src} alt="" loading="lazy" /> : <span className="no-photo" />)
+
 export function PageHead({ title, text, image, flag, children }) {
   return (
     <section className={image ? 'page-head has-image' : 'page-head'} style={image ? { backgroundImage: `linear-gradient(90deg, rgba(20,43,73,.92), rgba(20,43,73,.35)), url("${image}")` } : undefined}>
@@ -92,7 +95,7 @@ export function NewsCard({ item, lead, wide }) {
   const { countryName } = useStore()
   return (
     <article className={lead ? 'news-card lead' : wide ? 'news-card wide' : 'news-card'}>
-      <div className="thumb"><img src={lead ? item.image : small(item.image)} alt="" loading="lazy" /></div>
+      <div className="thumb"><Photo src={lead ? item.image : small(item.image)} /></div>
       <div>
         <p className="tag">{item.category}</p>
         <h3><Link to={`/news/${item.id}`}>{item.title}</Link></h3>
@@ -107,7 +110,7 @@ export function NewsCard({ item, lead, wide }) {
 export function CountryCard({ c }) {
   return (
     <article className="country-card">
-      <img src={small(c.image)} alt="" loading="lazy" />
+      <Photo src={small(c.image)} />
       <div>
         <h3>{c.flag && <img src={c.flag} alt="" className="flag" />}{c.name}</h3>
         <p>{c.intro}</p>
@@ -127,7 +130,7 @@ export function UniversityCard({ u }) {
   return (
     <article className="uni-card">
       <div className="thumb cover">
-        <img src={small(u.image)} alt="" loading="lazy" />
+        <Photo src={small(u.image)} />
         {u.ranking && <span className="rank">World ranking #{u.ranking}</span>}
       </div>
       <div className="uni-body">
@@ -147,7 +150,7 @@ export function UniversityCard({ u }) {
 export function GuideCard({ g }) {
   return (
     <article className="guide-card">
-      <div className="thumb"><img src={small(g.image)} alt="" loading="lazy" /></div>
+      <div className="thumb"><Photo src={small(g.image)} /></div>
       <p className="tag">{g.topic}</p>
       <h3><Link to={`/guides/${g.id}`}>{g.title}</Link></h3>
       <p>{g.excerpt}</p>

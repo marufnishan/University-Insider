@@ -35,11 +35,14 @@ export default function Home() {
   const { live, data: { settings: s } } = useStore()
   const lead = live.news.find((n) => n.featured) ?? live.news[0]
   const rest = live.news.filter((n) => n !== lead).slice(0, 4)
+  const countries = featured(live.countries).slice(0, 6)
+  const universities = featured(live.universities).slice(0, 6)
+  const guides = featured(live.guides).slice(0, 3)
   return (
     <>
       <Seo description={s.heroText} />
       <section className="hero">
-        <img src={s.heroImage} alt="" fetchPriority="high" />
+        {s.heroImage && <img src={s.heroImage} alt="" fetchPriority="high" />}
         <div className="wrap">
           <h1>{s.heroTitle}</h1>
           <p>{s.heroText}</p>
@@ -65,25 +68,25 @@ export default function Home() {
         </aside>
       </div>
 
-      <section className="section grey"><div className="wrap">
+      {countries.length > 0 && <section className="section grey"><div className="wrap">
         <SectionHead title="Explore Study Destinations" text="Entry requirements, costs, visas and intakes, country by country." to="/countries" link="All destinations" />
-        <div className="grid mosaic">{featured(live.countries).slice(0, 6).map((c) => <CountryCard key={c.id} c={c} />)}</div>
-      </div></section>
+        <div className="grid mosaic">{countries.map((c) => <CountryCard key={c.id} c={c} />)}</div>
+      </div></section>}
 
-      <section className="section wrap">
+      {universities.length > 0 && <section className="section wrap">
         <SectionHead title="Featured Universities" text="Compare degrees, fees and locations." to="/universities" link="University directory" />
-        <div className="grid three">{featured(live.universities).slice(0, 6).map((u) => <UniversityCard key={u.id} u={u} />)}</div>
-      </section>
+        <div className="grid three">{universities.map((u) => <UniversityCard key={u.id} u={u} />)}</div>
+      </section>}
 
       <section className="section grey"><div className="wrap">
         <SectionHead title="Upcoming Deadlines" text="Admission and scholarship closing dates, soonest first." to="/resources#deadlines" link="All deadlines" />
         <Deadlines limit={6} />
       </div></section>
 
-      <section className="section wrap">
+      {guides.length > 0 && <section className="section wrap">
         <SectionHead title="Study Abroad Guides" to="/resources" link="All guides" />
-        <div className="grid three">{featured(live.guides).slice(0, 3).map((g) => <GuideCard key={g.id} g={g} />)}</div>
-      </section>
+        <div className="grid three">{guides.map((g) => <GuideCard key={g.id} g={g} />)}</div>
+      </section>}
 
       <section className="section grey"><div className="wrap"><div className="consult">
         <div className="consult-side"><img src="/images/friends.jpg" alt="" loading="lazy" /><div><h2>Talk through your plans</h2><p>Tell us where you would like to study and what you need help with. We can guide you on destinations, applications and visa preparation.</p></div></div>
