@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '../store'
 import { LEVELS, SUBJECTS } from '../data/seed'
 import { CountryCard, Deadlines, GuideCard, InquiryForm, NewsCard, SectionHead, Seo, UniversityCard } from '../components/ui'
-import { ProfileCard } from './Spotlight'
+import { SpotlightCard } from './Spotlight'
 
 const featured = (list) => list.filter((i) => i.featured)
 
@@ -58,8 +58,8 @@ export default function Home() {
         </section>
         <aside className="spotlight" aria-labelledby="spot">
           <h2 id="spot">Global Academic Spotlight</h2>
-          {featured(live.profiles).slice(0, 4).map((p) => <ProfileCard key={p.id} p={p} compact />)}
-          <Link className="btn gold" to="/spotlight">See all profiles</Link>
+          <ul>{featured(live.profiles).slice(0, 4).map((p) => <li key={p.id}><SpotlightCard p={p} /></li>)}</ul>
+          <Link className="btn light" to="/spotlight">See all profiles</Link>
         </aside>
       </div>
 

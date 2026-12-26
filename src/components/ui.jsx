@@ -242,3 +242,10 @@ export function InquiryForm({ destination = '' }) {
     </form>
   )
 }
+
+export const CONTACT_ICONS = {
+  WhatsApp: 'M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3zM8.5 10.5h7M8.5 13.5h4.5',
+  Email: 'M3 6h18v12H3zM3 7l9 6 9-6',
+  Phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z',
+  Address: 'M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+}

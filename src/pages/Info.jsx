@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store'
 import { searchSite } from '../search'
-import { InquiryForm, PageHead, QuickLinks, SectionHead, Seo, small } from '../components/ui'
+import { CONTACT_ICONS, InquiryForm, PageHead, QuickLinks, SectionHead, Seo, small } from '../components/ui'
 import { SocialLinks, whatsappUrl } from '../components/Layout'
 
 const OBJECTIVES = [
@@ -80,17 +80,11 @@ export function About() {
   )
 }
 
-const ICONS = {
-  WhatsApp: 'M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3zM8.5 10.5h7M8.5 13.5h4.5',
-  Email: 'M3 6h18v12H3zM3 7l9 6 9-6',
-  Phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z',
-  Address: 'M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
-}
 
 function ContactRow({ label, href, children }) {
   return (
     <li>
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={ICONS[label]} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={CONTACT_ICONS[label]} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
       <div><span>{label}</span>{href ? <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">{children}</a> : <b>{children}</b>}</div>
     </li>
   )

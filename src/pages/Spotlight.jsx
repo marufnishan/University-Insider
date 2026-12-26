@@ -3,9 +3,26 @@ import { useStore } from '../store'
 import { Emblem, List, PageHead, SectionHead, Seo, Share } from '../components/ui'
 import { NotFound } from './Info'
 
-export function ProfileCard({ p, compact }) {
+// Homepage sidebar card. The name link covers the whole card.
+export function SpotlightCard({ p }) {
   return (
-    <article className={compact ? 'profile compact' : 'profile'}>
+    <article className="spot-card">
+      <header>
+        <Emblem src={p.photo} name={p.name} round />
+        <div><h3><Link to={`/spotlight/${p.id}`}>{p.name}</Link></h3><p>{p.designation}</p><p>{p.university}</p></div>
+      </header>
+      <p>{p.bio}</p>
+      {p.achievements[0] && (
+        <p className="award"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM9 13.5 7.5 21l4.5-2.5 4.5 2.5-1.5-7.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>{p.achievements[0]}</p>
+      )}
+      <div className="spot-foot">{p.field && <span className="pill gold">{p.field}</span>}<span className="more" aria-hidden="true">Read more</span></div>
+    </article>
+  )
+}
+
+function ProfileCard({ p }) {
+  return (
+    <article className="profile">
       <Emblem src={p.photo} name={p.name} round />
       <div>
         <h3><Link to={`/spotlight/${p.id}`}>{p.name}</Link></h3>
