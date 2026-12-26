@@ -37,11 +37,11 @@ function ProfileCard({ p }) {
 }
 
 export function Spotlight() {
-  const { live } = useStore()
+  const { live, data: { settings } } = useStore()
   return (
     <>
       <Seo title="Academic Spotlight" description="Researchers, professors and scientists making a difference around the world." />
-      <PageHead title="Academic Spotlight" text="Researchers, professors and scientists whose work is making a difference around the world." />
+      <PageHead title="Academic Spotlight" text={settings.spotlightText} />
       <div className="section grey"><div className="wrap">
         <h2 className="sr">Featured profiles</h2>
         <div className="grid two">{live.profiles.map((p) => <div key={p.id} className="panel"><ProfileCard p={p} /></div>)}</div>

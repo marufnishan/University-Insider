@@ -1,63 +1,65 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store'
+import { splitTitle } from '../data/defaults'
 import { searchSite } from '../search'
-import { CONTACT_ICONS, InquiryForm, PageHead, QuickLinks, SectionHead, Seo, small } from '../components/ui'
+import { CONTACT_ICONS, InquiryForm, PageHead, Photo, QuickLinks, SectionHead, Seo, small } from '../components/ui'
 import { SocialLinks, whatsappUrl } from '../components/Layout'
 
-const OBJECTIVES = [
-  ['Explore', 'Help students explore study destinations and universities.', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z'],
-  ['Announce', 'Share embassy and visa announcements clearly.', 'M4 10v4h4l8 4V6l-8 4zM19 9.5a4 4 0 0 1 0 5'],
-  ['Explain', 'Explain admission requirements in plain language.', 'M6 3h9l4 4v14H6zM9.5 11h6M9.5 15h6'],
-  ['Celebrate', 'Highlight global research and academic achievement.', 'M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM9 13.5 7.5 21l4.5-2.5 4.5 2.5-1.5-7.5'],
+const OBJECTIVE_ICONS = [
+  'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z',
+  'M4 10v4h4l8 4V6l-8 4zM19 9.5a4 4 0 0 1 0 5',
+  'M6 3h9l4 4v14H6zM9.5 11h6M9.5 15h6',
+  'M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM9 13.5 7.5 21l4.5-2.5 4.5 2.5-1.5-7.5',
 ]
 const SERVICES = [
-  ['Choosing a destination and course', 'Compare countries by cost, course length and intakes.', '/countries', 'Compare countries', 'uk'],
-  ['Preparing application documents', 'Learn what admissions teams look for.', '/resources#guides', 'Read the guides', 'students'],
-  ['Understanding student visa steps', 'See what each destination usually asks for.', '/visa', 'View visa steps', 'paperwork'],
-  ['Finding scholarship opportunities', 'Check funding options and closing dates.', '/resources#scholarships', 'See scholarships', 'library'],
+  ['service1', '/countries', 'Compare countries', 'uk'],
+  ['service2', '/resources#guides', 'Read the guides', 'students'],
+  ['service3', '/visa', 'View visa steps', 'paperwork'],
+  ['service4', '/resources#scholarships', 'See scholarships', 'library'],
 ]
 
 export function About() {
-  const { live } = useStore()
+  const { live, data: { settings: s } } = useStore()
+  const services = SERVICES.filter(([key]) => s[key])
   return (
     <>
       <Seo title="About Us" description="Our mission, vision, objectives and student guidance services." />
-      <PageHead title="About University Insider" text="An international education platform for students planning to study abroad." image="/images/campus-1.jpg" />
+      <PageHead title="About University Insider" text={s.aboutText} image={s.aboutImage} />
 
       <section className="wrap section about-intro">
-        <img src="/images/friends.jpg" alt="Five students sitting together outdoors" />
+        <div className="about-photo"><Photo src={s.aboutPhoto} /></div>
         <div>
           <h2>Our mission</h2>
-          <p className="statement">To give students informative, reliable and up-to-date resources about studying abroad, all in one place.</p>
+          <p className="statement">{s.mission}</p>
           <h2>Our vision</h2>
-          <p>To become a trusted platform for students who are planning to pursue higher education abroad.</p>
+          <p>{s.vision}</p>
         </div>
       </section>
 
-      <section className="section objectives"><div className="wrap">
+      {s.objectives.length > 0 && <section className="section objectives"><div className="wrap">
         <h2>Our objectives</h2>
-        <ul>{OBJECTIVES.map(([title, text, d]) => (
-          <li key={title}>
-            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <ul>{s.objectives.map(splitTitle).map(([title, text], n) => (
+          <li key={n}>
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d={OBJECTIVE_ICONS[n % OBJECTIVE_ICONS.length]} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             <h3>{title}</h3><p>{text}</p>
           </li>
         ))}</ul>
-      </div></section>
+      </div></section>}
 
-      <section className="section grey"><div className="wrap">
+      {services.length > 0 && <section className="section grey"><div className="wrap">
         <SectionHead title="Our student guidance services" text="Start with the topic you need help with." />
-        <div className="grid services">{SERVICES.map(([title, text, to, link, image]) => (
-          <article key={title} className="service">
+        <div className="grid services">{services.map(([key, to, link, image]) => [key, ...splitTitle(s[key]), to, link, image]).map(([key, title, text, to, link, image]) => (
+          <article key={key} className="service">
             <div className="thumb"><img src={small(`/images/${image}.jpg`)} alt="" loading="lazy" /></div>
             <div><h3>{title}</h3><p>{text}</p><Link className="more" to={to}>{link}</Link></div>
           </article>
         ))}</div>
-      </div></section>
+      </div></section>}
 
-      <section className="commitment"><div className="wrap">
+      {s.commitment && <section className="commitment"><div className="wrap">
         <h2>Our commitment to international education</h2>
-        <p>We believe that access to clear information should not depend on where a student comes from. We aim to point readers to official sources so they can make confident decisions.</p>
-      </div></section>
+        <p>{s.commitment}</p>
+      </div></section>}
 
       <section className="wrap section">
         <SectionHead title="Our team" text="The people behind University Insider." />
@@ -97,7 +99,7 @@ export function Contact() {
     <>
       <Seo title="Contact Us" description="Contact University Insider or request a consultation." />
       <div className="contact-page">
-        <PageHead title="Contact and Consultation" text="Send us your question and tell us where you would like to study." image="/images/students.jpg" />
+        <PageHead title="Contact and Consultation" text={s.contactText} image={s.contactImage} />
         <div className="wrap">
           <div className="contact-card">
             <div className="contact-form">
@@ -144,15 +146,19 @@ export function Search() {
   )
 }
 
-const LEGAL = {
-  privacy: ['Privacy Policy', ['This is placeholder text. Replace it with a policy reviewed for the countries you operate in.', 'The final policy should explain what the contact and newsletter forms collect, why, how long it is kept, who can see it, and how analytics cookies are used.']],
-  terms: ['Terms and Conditions', ['This is placeholder text. Replace it with your reviewed terms.', 'The final terms should cover acceptable use, ownership of content, links to other websites and limits of responsibility.']],
-  disclaimer: ['Disclaimer', ['University Insider provides general information only. It is not an embassy, immigration authority or university, and nothing here is legal or immigration advice.', 'Requirements, fees and deadlines can change without notice. Always confirm details with the official source before applying or paying.', 'The universities, academics, scholarships and news in this preview are fictional samples.']],
-}
+const LEGAL = { privacy: 'Privacy Policy', terms: 'Terms and Conditions', disclaimer: 'Disclaimer' }
 
 export function Legal({ page }) {
-  const [title, text] = LEGAL[page]
-  return <><Seo title={title} /><PageHead title={title} /><div className="wrap section prose">{text.map((p) => <p key={p}>{p}</p>)}</div></>
+  const text = useStore().data.settings[page]
+  const title = LEGAL[page]
+  return (
+    <>
+      <Seo title={title} />
+      <PageHead title={title} />
+      {/* A line that starts with # is shown as a heading. */}
+      <div className="wrap section prose">{text.map((p, n) => (p.startsWith('#') ? <h2 key={n}>{p.replace(/^#+\s*/, '')}</h2> : <p key={n}>{p}</p>))}</div>
+    </>
+  )
 }
 
 export function NotFound() {

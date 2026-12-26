@@ -240,7 +240,7 @@ img.emblem { background: #fff; }
 .inquiry .full { grid-column: 1 / -1; }
 .form-note { color: var(--navy); margin: 12px 0 0; }
 .about-intro { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
-.about-intro img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 12px; border-bottom: 5px solid var(--gold); }
+.about-intro :is(img, .no-photo) { width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 12px; border-bottom: 5px solid var(--gold); }
 .about-intro h2 { font-size: 1.25rem; color: var(--teal); margin-bottom: .4em; }
 .about-intro p { font-size: 1.0625rem; margin: 0; }
 .about-intro .statement { font: 500 clamp(1.3rem, 2.3vw, 1.75rem)/1.4 Poppins, sans-serif; color: var(--navy); padding-bottom: 28px; margin-bottom: 28px; border-bottom: 1px solid var(--line); }

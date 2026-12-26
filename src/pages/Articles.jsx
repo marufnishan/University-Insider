@@ -1,11 +1,10 @@
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store'
-import { NEWS_CATEGORIES } from '../data/seed'
 import { Deadlines, GuideCard, NewsCard, PageHead, SectionHead, Seo, Share, formatDate } from '../components/ui'
 import { NotFound } from './Info'
 
 export function News() {
-  const { live, countryName } = useStore()
+  const { live, options, countryName, data: { settings } } = useStore()
   const [params, setParams] = useSearchParams()
   const category = params.get('category') ?? ''
   const country = params.get('country') ?? ''
@@ -21,10 +20,10 @@ export function News() {
   return (
     <>
       <Seo title="News & Updates" description="Embassy announcements, student visa updates, admissions news and policy changes." />
-      <PageHead title="News & Updates" text="Embassy announcements, visa changes, admissions news and deadlines." />
+      <PageHead title="News & Updates" text={settings.newsText} />
       <div className="wrap section">
         <form className="form filters row" aria-label="Filter news" onSubmit={(e) => e.preventDefault()}>
-          <label>Topic<select value={category} onChange={(e) => set('category', e.target.value)}><option value="">All topics</option>{NEWS_CATEGORIES.map(topicOption)}</select></label>
+          <label>Topic<select value={category} onChange={(e) => set('category', e.target.value)}><option value="">All topics</option>{options.topics.map(topicOption)}</select></label>
           <label>Country<select value={country} onChange={(e) => set('country', e.target.value)}><option value="">All countries</option>{live.countries.map((c) => <option key={c.id} value={c.id}>{c.name} ({match(category, c.id).length})</option>)}</select></label>
         </form>
         <h2 className="sr">Articles</h2>
@@ -92,11 +91,11 @@ export function Guide() {
 }
 
 export function Resources() {
-  const { live, countryName } = useStore()
+  const { live, countryName, data: { settings } } = useStore()
   return (
     <>
       <Seo title="Student Resources" description="Study abroad guides, scholarships and upcoming application deadlines." />
-      <PageHead title="Student Resources" text="Guides, scholarships and deadlines to help you plan your application." />
+      <PageHead title="Student Resources" text={settings.resourcesText} />
       <nav className="subnav" aria-label="On this page"><div className="wrap"><a href="#guides">Study abroad guides</a><a href="#scholarships">Scholarships</a><a href="#deadlines">Upcoming deadlines</a></div></nav>
       <section id="guides" className="wrap section"><SectionHead title="Study abroad guides" /><div className="grid three">{live.guides.map((g) => <GuideCard key={g.id} g={g} />)}</div></section>
       <section id="scholarships" className="section grey"><div className="wrap">

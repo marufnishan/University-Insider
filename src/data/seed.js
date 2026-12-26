@@ -1,11 +1,8 @@
 // Starter content. Universities, academics, scholarships and news are FICTIONAL samples:
-// replace them (in the admin panel or here) before the site goes live.
+// replace them in the admin panel before the site goes live. The website does not read this file;
+// it is the source of supabase/seed.sql.
 const img = (n) => `/images/${n}.jpg`
 
-export const LEVELS = ['Foundation', 'Bachelor', 'Master', 'PhD']
-export const INTAKES = ['January', 'February', 'May', 'September', 'October']
-export const SUBJECTS = ['Business', 'Computer Science', 'Engineering', 'Medicine & Health', 'Law', 'Arts & Design', 'Natural Sciences', 'Social Sciences']
-export const NEWS_CATEGORIES = ['Embassy Announcement', 'Student Visa', 'Immigration Policy', 'Student Regulations', 'Admissions', 'Financial Requirements', 'Deadlines']
 
 const countries = [
   {

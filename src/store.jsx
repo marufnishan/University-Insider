@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { DEFAULT_LISTS, DEFAULTS } from './data/defaults'
 import { supabase } from './supabase'
 
 // All content comes from Supabase. The database rules in supabase/schema.sql decide who can
@@ -22,13 +23,20 @@ const worked = async (work) => {
 }
 const byDate = (a, b) => (b.date ?? '').localeCompare(a.date ?? '')
 
+// Saved settings on top of the defaults. The forms and filters cannot work with an empty list.
+const withDefaults = (saved) => {
+  const settings = { ...DEFAULTS, ...saved }
+  Object.keys(DEFAULT_LISTS).forEach((k) => { if (!settings[k]?.length) settings[k] = DEFAULT_LISTS[k] })
+  return settings
+}
+
 async function load(userId) {
   const [rows, settings, admin] = await Promise.all([
     supabase.from('content').select('list,id,data,status').order('position').order('created_at', { ascending: false }).then(must),
     supabase.from('site_settings').select('data').eq('id', 1).single().then(must),
     userId ? supabase.from('admins').select('user_id').eq('user_id', userId).maybeSingle().then(must) : null,
   ])
-  const data = { settings: settings.data, inquiries: [], subscribers: [], ...Object.fromEntries(LISTS.map((l) => [l, []])) }
+  const data = { settings: withDefaults(settings.data), inquiries: [], subscribers: [], ...Object.fromEntries(LISTS.map((l) => [l, []])) }
   rows.forEach((r) => data[r.list]?.push({ ...r.data, id: r.id, status: r.status }))
   if (admin) {
     const newest = (table) => supabase.from(table).select('*').order('created_at', { ascending: false }).then(must)
@@ -68,6 +76,8 @@ export function StoreProvider({ children }) {
     const { data } = state
     const update = (list, change) => setState((s) => ({ ...s, data: { ...s.data, [list]: change(s.data[list]) } }))
     const live = (list) => data[list].filter((i) => i.status === 'published')
+    // Values already used on items stay available after they are removed from a list.
+    const choices = (key, ...used) => [...new Set([...data.settings[key], ...used.flat()])].filter(Boolean)
     return {
       data,
       user,
@@ -82,6 +92,12 @@ export function StoreProvider({ children }) {
         team: live('team'),
         scholarships: live('scholarships'),
         guides: live('guides').sort(byDate),
+      },
+      options: {
+        topics: choices('topics', data.news.map((n) => n.category)),
+        subjects: choices('subjects', data.universities.flatMap((u) => u.subjects)),
+        levels: choices('levels', data.universities.flatMap((u) => u.levels), data.scholarships.map((s) => s.level)),
+        intakes: choices('intakes', data.universities.flatMap((u) => u.intakes), data.countries.flatMap((c) => c.intakes)),
       },
       countryName: (id) => data.countries.find((c) => c.id === id)?.name ?? 'International',
 
@@ -126,7 +142,7 @@ export function StoreProvider({ children }) {
       saveSettings: (settings) => worked(async () => {
         const done = await supabase.from('site_settings').update({ data: settings }).eq('id', 1).select('id').then(must)
         if (!done.length) return false
-        setState((s) => ({ ...s, data: { ...s.data, settings } }))
+        setState((s) => ({ ...s, data: { ...s.data, settings: withDefaults(settings) } }))
         return true
       }),
       // Restores content and settings. Inquiries and subscribers are never touched.

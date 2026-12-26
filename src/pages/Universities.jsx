@@ -1,11 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store'
-import { INTAKES, LEVELS, SUBJECTS } from '../data/seed'
 import { Emblem, List, PageHead, SectionHead, Seo, UniversityCard, formatDate, formatFee, withArticle } from '../components/ui'
 import { NotFound } from './Info'
-
-const FEES = [['5000', 'Up to US$5,000'], ['10000', 'Up to US$10,000'], ['20000', 'Up to US$20,000'], ['30000', 'Up to US$30,000']]
 
 // Missing fees and rankings sort last.
 const SORTS = {
@@ -16,7 +13,8 @@ const SORTS = {
 
 export function Universities() {
   const [open, setOpen] = useState(false)
-  const { live } = useStore()
+  const { live, options: choices, data: { settings } } = useStore()
+  const fees = settings.feeLimits.map((n) => Number(n.replace(/[^\d.]/g, ''))).filter((n) => n > 0).sort((a, b) => a - b).map((n) => [String(n), `Up to US$${n.toLocaleString('en-US')}`])
   const [params, setParams] = useSearchParams()
   const f = Object.fromEntries(params)
   const set = (key, value) => setParams((p) => { value ? p.set(key, value) : p.delete(key); return p }, { replace: true })
@@ -44,16 +42,16 @@ export function Universities() {
   return (
     <>
       <Seo title="University Directory" description="Search universities by country, subject, degree level, tuition fee and intake." />
-      <PageHead title="University Directory" text="Search by country, subject, degree level, tuition fee and intake." />
+      <PageHead title="University Directory" text={settings.universitiesText} />
       <div className="wrap section directory">
         <button className="btn light filter-toggle" aria-expanded={open} aria-controls="filters" onClick={() => setOpen(!open)}>{open ? 'Hide filters' : 'Show filters'}{active > 0 && ` (${active} active)`}</button>
         <form id="filters" className={open ? 'form filters open' : 'form filters'} onSubmit={(e) => e.preventDefault()} aria-label="Filter universities">
           <label>University name<input type="search" value={f.name ?? ''} onChange={(e) => set('name', e.target.value)} /></label>
           {select('country', 'Country', 'All countries', live.countries.map((c) => [c.id, c.name]))}
-          {select('subject', 'Academic subject', 'All subjects', same(SUBJECTS))}
-          {select('level', 'Degree level', 'All levels', same(LEVELS))}
-          {select('fee', 'Tuition fee per year', 'Any fee', FEES)}
-          {select('intake', 'Available intake', 'Any intake', same(INTAKES))}
+          {select('subject', 'Academic subject', 'All subjects', same(choices.subjects))}
+          {select('level', 'Degree level', 'All levels', same(choices.levels))}
+          {select('fee', 'Tuition fee per year', 'Any fee', fees)}
+          {select('intake', 'Available intake', 'Any intake', same(choices.intakes))}
           <button type="button" className="btn light" onClick={() => setParams({}, { replace: true })}>Clear filters</button>
         </form>
         <div>

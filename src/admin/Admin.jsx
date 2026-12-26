@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { isValidBackup, uploadImage, useStore } from '../store'
-import { INTAKES, LEVELS, NEWS_CATEGORIES, SUBJECTS } from '../data/seed'
 import { Logo } from '../components/Layout'
 import { Deadlines, Seo, formatDate, small } from '../components/ui'
 import './admin.css'
 
-// Field: [key, label, type, options]. Types: text, long, lines, number, date, url, image, check, select, multi, country
+// Field: [key, label, type, extra]. Extra is the list of choices for select and multi (see options in
+// store.jsx), or the number of rows for lines. Types: text, long, lines, number, date, url, image, check, select, multi, country
 const F = {
   image: ['image', 'Image', 'image'],
   country: ['country', 'Country', 'country'],
@@ -16,15 +16,15 @@ const SCHEMAS = {
   countries: { label: 'Countries', one: 'country', title: 'name', fields: [
     ['name', 'Country name', 'text'], ['flag', 'Flag', 'image'], ['image', 'Banner image', 'image'], ['intro', 'Short introduction', 'long'], ['overview', 'Overview', 'long'],
     ['why', 'Why study here (one per line)', 'lines'], ['programmes', 'Popular programmes (one per line)', 'lines'], ['admission', 'Admission requirements (one per line)', 'lines'], ['tuition', 'Tuition fees', 'long'],
-    ['visa', 'Visa requirements (one per line)', 'lines'], ['process', 'Application steps (one per line)', 'lines'], ['intakes', 'Intakes', 'multi', INTAKES]] },
+    ['visa', 'Visa requirements (one per line)', 'lines'], ['process', 'Application steps (one per line)', 'lines'], ['intakes', 'Intakes', 'multi', 'intakes']] },
   universities: { label: 'Universities', one: 'university', title: 'name', fields: [
     ['name', 'University name', 'text'], ['logo', 'Logo', 'image'], ['image', 'Campus photograph', 'image'], F.country, ['city', 'City', 'text'], ['about', 'About', 'long'],
-    ['levels', 'Degree levels', 'multi', LEVELS], ['subjects', 'Subjects', 'multi', SUBJECTS], ['programmes', 'Programmes (one per line)', 'lines'], ['admission', 'Admission requirements (one per line)', 'lines'],
-    ['fee', 'Tuition fee per year (US$)', 'number'], ['ranking', 'World ranking (optional)', 'number'], ['intakes', 'Intakes', 'multi', INTAKES], ['deadline', 'Application deadline', 'date'], ['applyUrl', 'Official application link', 'url']] },
+    ['levels', 'Degree levels', 'multi', 'levels'], ['subjects', 'Subjects', 'multi', 'subjects'], ['programmes', 'Programmes (one per line)', 'lines'], ['admission', 'Admission requirements (one per line)', 'lines'],
+    ['fee', 'Tuition fee per year (US$)', 'number'], ['ranking', 'World ranking (optional)', 'number'], ['intakes', 'Intakes', 'multi', 'intakes'], ['deadline', 'Application deadline', 'date'], ['applyUrl', 'Official application link', 'url']] },
   news: { label: 'News & embassy updates', one: 'news article', title: 'title', fields: [
-    ['title', 'Headline', 'text'], ['category', 'Topic', 'select', NEWS_CATEGORIES], F.country, ['date', 'Publication date', 'date'], F.image, ['excerpt', 'Short description', 'long'], F.body] },
+    ['title', 'Headline', 'text'], ['category', 'Topic', 'select', 'topics'], F.country, ['date', 'Publication date', 'date'], F.image, ['excerpt', 'Short description', 'long'], F.body] },
   scholarships: { label: 'Scholarships', one: 'scholarship', title: 'title', noFeature: true, fields: [
-    ['title', 'Title', 'text'], F.country, ['level', 'Degree level', 'select', LEVELS], ['value', 'Value', 'text'], ['deadline', 'Deadline', 'date'], ['url', 'Official link', 'url'], ['description', 'Description', 'long']] },
+    ['title', 'Title', 'text'], F.country, ['level', 'Degree level', 'select', 'levels'], ['value', 'Value', 'text'], ['deadline', 'Deadline', 'date'], ['url', 'Official link', 'url'], ['description', 'Description', 'long']] },
   profiles: { label: 'Academic spotlight', one: 'profile', title: 'name', fields: [
     ['name', 'Full name', 'text'], ['photo', 'Photograph', 'image'], ['designation', 'Academic designation', 'text'], ['university', 'University', 'text'], ['field', 'Research field', 'text'], ['bio', 'Short biography', 'long'], ['achievements', 'Achievements (one per line)', 'lines']] },
   guides: { label: 'Study abroad articles', one: 'article', title: 'title', fields: [
@@ -32,11 +32,29 @@ const SCHEMAS = {
   team: { label: 'Our team', one: 'team member', title: 'name', noFeature: true, fields: [
     ['name', 'Full name', 'text'], ['photo', 'Photograph', 'image'], ['role', 'Role', 'text'], ['bio', 'Short introduction', 'long']] },
 }
-const SETTINGS = [
+// Pages that edit the site settings: title, introduction, then groups of fields
+const SETTINGS = {
+  settings: ['Homepage & contact', 'The main banner, breaking news, logo and contact details.', [
   ['Homepage', [['heroTitle', 'Banner headline', 'text'], ['heroText', 'Banner description', 'long'], ['heroImage', 'Banner image', 'image'], ['breaking', 'Breaking news (one per line, empty to hide)', 'lines']]],
   ['Branding', [['logo', 'Logo (for dark backgrounds)', 'image'], ['intro', 'Footer introduction', 'long']]],
   ['Contact information', [['email', 'Email', 'text'], ['phone', 'Phone', 'text'], ['whatsapp', 'WhatsApp number with country code', 'text'], ['address', 'Address', 'text'], ['facebook', 'Facebook link', 'url'], ['instagram', 'Instagram link', 'url'], ['linkedin', 'LinkedIn link', 'url'], ['youtube', 'YouTube link', 'url']]],
-]
+  ]],
+  pages: ['Page text & photos', 'The wording and pictures that stay the same on each page.', [
+    ['About page', [['aboutText', 'Introduction', 'long'], ['mission', 'Mission', 'long'], ['vision', 'Vision', 'long'], ['commitment', 'Commitment (empty to hide)', 'long'], ['objectives', 'Objectives (one per line, as Title: description)', 'lines'], ['aboutImage', 'Banner image', 'image'], ['aboutPhoto', 'Photo beside the mission', 'image']]],
+    ['Guidance services on the About page', [['service1', 'Links to countries (as Title: description, empty to hide)', 'long'], ['service2', 'Links to guides', 'long'], ['service3', 'Links to student visa', 'long'], ['service4', 'Links to scholarships', 'long']]],
+    ['Contact page', [['contactText', 'Introduction', 'long'], ['contactImage', 'Banner image', 'image']]],
+    ['Consultation on the homepage', [['consultTitle', 'Heading', 'text'], ['consultText', 'Text', 'long'], ['consultImage', 'Photo', 'image']]],
+    ['Newsletter in the footer', [['newsletterTitle', 'Heading', 'text'], ['newsletterText', 'Text', 'long']]],
+    ['Page introductions', [['countriesText', 'Study in Countries', 'long'], ['universitiesText', 'University Directory', 'long'], ['newsText', 'News & Updates', 'long'], ['visaText', 'Student Visa', 'long'], ['spotlightText', 'Academic Spotlight', 'long'], ['resourcesText', 'Student Resources', 'long'], ['visaNotice', 'Visa warning on country and visa pages (empty to hide)', 'long']]],
+  ]],
+  lists: ['Lists & filters', 'The choices in forms, filters and menus. Put one on each line. Renaming a choice does not change items that already use the old name, so update those too.', [
+    ['News', [['topics', 'News topics', 'lines', 8]]],
+    ['Universities and forms', [['subjects', 'Subjects', 'lines', 9], ['levels', 'Degree levels', 'lines', 9], ['intakes', 'Intakes', 'lines', 6], ['feeLimits', 'Fee filter steps in US$ (numbers only)', 'lines', 6]]],
+  ]],
+  legal: ['Legal pages', 'One paragraph per line. Start a line with # to make it a heading.', [
+    ['Privacy Policy', [['privacy', 'Text', 'lines', 14]]], ['Terms and Conditions', [['terms', 'Text', 'lines', 14]]], ['Disclaimer', [['disclaimer', 'Text', 'lines', 10]]],
+  ]],
+}
 const REQUIRED = ['name', 'title', 'date', 'country', 'category', 'level', 'heroTitle']
 const FAILED = 'Could not save. Check your connection, then sign out and in again if it keeps happening.'
 
@@ -91,8 +109,9 @@ function ImageField({ label, value, onChange }) {
   )
 }
 
-function Field({ field: [key, label, type, options], value, onChange }) {
-  const { data } = useStore()
+function Field({ field: [key, label, type, extra], value, onChange }) {
+  const { data, options: choices } = useStore()
+  const options = choices[extra]
   const required = REQUIRED.includes(key)
   if (type === 'image') return <ImageField label={label} value={value} onChange={onChange} />
   if (type === 'multi') return (
@@ -102,7 +121,7 @@ function Field({ field: [key, label, type, options], value, onChange }) {
   )
   let input
   if (type === 'long') input = <textarea rows="3" value={value} onChange={(e) => onChange(e.target.value)} />
-  else if (type === 'lines') input = <textarea rows="5" value={value.join('\n')} onChange={(e) => onChange(e.target.value ? e.target.value.split('\n') : [])} />
+  else if (type === 'lines') input = <textarea rows={extra ?? 5} value={value.join('\n')} onChange={(e) => onChange(e.target.value ? e.target.value.split('\n') : [])} />
   else if (type === 'select' || type === 'country') {
     const opts = type === 'country' ? data.countries.map((c) => [c.id, c.name]) : options.map((o) => [o, o])
     input = <select required={required} value={value} onChange={(e) => onChange(e.target.value)}><option value="">Select</option>{opts.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
@@ -122,6 +141,9 @@ const ICONS = {
   guides: 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14',
   team: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6M18 14a6.5 6.5 0 0 1 3.5 6',
   settings: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  pages: 'M4 5h16v14H4zM4 10h16M10 10v9',
+  lists: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  legal: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
   backup: 'M12 4v11M8 11l4 4 4-4M4 20h16',
 }
 const Icon = ({ name }) => (
@@ -248,21 +270,22 @@ function Editor({ list }) {
   )
 }
 
-function Settings() {
+function Settings({ page }) {
+  const [title, text, groups] = SETTINGS[page]
   const { data, saveSettings } = useStore()
   const [values, setValues] = useState(data.settings)
   const [msg, setMsg] = useState('')
   const submit = async (e) => {
     e.preventDefault()
-    const next = clean(values, SETTINGS.flatMap(([, f]) => f))
+    const next = clean(values, groups.flatMap(([, f]) => f))
     setMsg('Saving…')
     setMsg(await saveSettings(next) ? 'Changes saved. They are live on the website.' : FAILED)
   }
   return (
     <form className="form settings" onSubmit={submit}>
-      <Seo title="Homepage & contact | Admin" noindex />
-      <Head title="Homepage & contact" text="The main banner, breaking news, logo and contact details." />
-      {SETTINGS.map(([heading, fields]) => (
+      <Seo title={`${title} | Admin`} noindex />
+      <Head title={title} text={text} />
+      {groups.map(([heading, fields]) => (
         <section key={heading} className="card"><h2>{heading}</h2><div className="fields">{fields.map((f) => <Field key={f[0]} field={f} value={values[f[0]]} onChange={(v) => { setMsg(''); setValues((s) => ({ ...s, [f[0]]: v })) }} />)}</div></section>
       ))}
       <div className="save-bar"><button className="btn">Save changes</button><p role="status">{msg}</p></div>
@@ -357,6 +380,7 @@ const launchSteps = ({ settings: s, team, news, universities, profiles }) => [
   ['Upload your logo', !!s.logo, '/admin/settings'],
   ['Add your email and phone', !/@example\.com$/.test(s.email) && /[1-9]/.test(s.phone), '/admin/settings'],
   ['Add your WhatsApp number', !!s.whatsapp, '/admin/settings'],
+  ['Replace the privacy and terms text', [s.privacy, s.terms].every((t) => t.length > 0 && !t[0].startsWith('This is placeholder text')), '/admin/legal'],
   ['Add your team', team.length > 0 && team.every((m) => m.name !== 'Name to be added'), '/admin/team'],
   ['Replace the sample news', news.length > 0 && news.every((n) => !n.id.startsWith('sample-')), '/admin/news'],
   ['Replace the sample universities', universities.length > 0 && universities.every((u) => !/^https?:\/\/example\.com/.test(u.applyUrl)), '/admin/universities'],
@@ -463,7 +487,7 @@ function Panel() {
   const groups = [
     ['Overview', [['dashboard', 'Dashboard', '/admin'], ['inquiries', 'Student inquiries', '/admin/inquiries', open]]],
     ['Content', ['news', 'countries', 'universities', 'scholarships', 'profiles', 'guides'].map((k) => [k, SCHEMAS[k].label, `/admin/${k}`])],
-    ['Website', [['settings', 'Homepage & contact', '/admin/settings'], ['team', SCHEMAS.team.label, '/admin/team'], ['backup', 'Backup', '/admin/backup']]],
+    ['Website', [...Object.keys(SETTINGS).map((k) => [k, SETTINGS[k][0], `/admin/${k}`]), ['team', SCHEMAS.team.label, '/admin/team'], ['backup', 'Backup', '/admin/backup']]],
   ]
   return (
     <div className="admin">
@@ -485,7 +509,7 @@ function Panel() {
               <Route key={`${k}-edit`} path={`${k}/:id`} element={<Editor key={k} list={k} />} />,
             ])}
             <Route path="inquiries" element={<Inquiries />} />
-            <Route path="settings" element={<Settings />} />
+            {Object.keys(SETTINGS).map((k) => <Route key={k} path={k} element={<Settings key={k} page={k} />} />)}
             <Route path="backup" element={<Backup />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>

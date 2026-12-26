@@ -4,7 +4,6 @@ import { useStore } from '../store'
 import { useReveal } from '../reveal'
 import SearchBox from './SearchBox'
 import { CONTACT_ICONS } from './ui'
-import { NEWS_CATEGORIES } from '../data/seed'
 
 export function Logo() {
   const { logo } = useStore().data.settings
@@ -37,7 +36,7 @@ export function SocialLinks({ icons }) {
 export const whatsappUrl = (n) => `https://wa.me/${n.replace(/\D/g, '')}`
 
 function Header() {
-  const { live } = useStore()
+  const { live, options } = useStore()
   const [open, setOpen] = useState(false)
   const [menu, setMenu] = useState(null)
   const location = useLocation()
@@ -47,7 +46,7 @@ function Header() {
     ['Home', '/'],
     ['Study in Countries', '/countries', live.countries.map((c) => [c.name, `/countries/${c.id}`, c.flag])],
     ['Universities', '/universities'],
-    ['News & Updates', '/news', NEWS_CATEGORIES.map((c) => [c, `/news?category=${encodeURIComponent(c)}`])],
+    ['News & Updates', '/news', options.topics.map((c) => [c, `/news?category=${encodeURIComponent(c)}`])],
     ['Student Visa', '/visa', live.countries.map((c) => [c.name, `/visa#${c.id}`, c.flag])],
     ['Academic Spotlight', '/spotlight'],
     ['Student Resources', '/resources', [['Study abroad guides', '/resources#guides'], ['Scholarships', '/resources#scholarships'], ['Upcoming deadlines', '/resources#deadlines']]],
@@ -120,7 +119,7 @@ export function BreakingBar() {
 }
 
 function Newsletter() {
-  const { subscribe } = useStore()
+  const { subscribe, data: { settings: s } } = useStore()
   const [msg, setMsg] = useState('')
   const submit = async (e) => {
     e.preventDefault()
@@ -133,7 +132,7 @@ function Newsletter() {
   }
   return (
     <form className="newsletter" onSubmit={submit}>
-      <div><h2>Get study abroad updates by email</h2><p>Embassy news, scholarships and deadlines, straight to your inbox.</p></div>
+      <div><h2>{s.newsletterTitle}</h2><p>{s.newsletterText}</p></div>
       <div>
         <div className="newsletter-row"><input name="email" type="email" required placeholder="Email address" aria-label="Email address" autoComplete="email" /><button className="btn gold">Subscribe</button></div>
         <p role="status">{msg}</p>

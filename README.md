@@ -40,7 +40,8 @@ Visitors can read published content and send forms. Only people in the `admins` 
 | `src/store.jsx` | Loads and saves all data |
 | `src/components` | Header, footer, cards, forms |
 | `src/admin` | Admin panel |
-| `src/data/seed.js` | Filter options, and the source of the sample content |
+| `src/data/defaults.js` | Default page wording, photos and lists, until changed in the admin panel |
+| `src/data/seed.js` | Source of the sample content in `supabase/seed.sql` |
 | `src/styles.css` | Colours, type and layout |
 
 Google Analytics: copy `.env.example` to `.env` and set `VITE_GA_ID`. Check whether you need a cookie consent banner first.

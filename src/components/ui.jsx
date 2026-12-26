@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useStore } from '../store'
-import { LEVELS } from '../data/seed'
 
 // Built-in photographs have an 800px version in /images/sm for cards. Uploaded images are used as they are.
 const SMALL = new Set(['books', 'campus-1', 'campus-2', 'campus-3', 'canada', 'columns', 'friends', 'germany', 'hungary', 'italy', 'lecture', 'library', 'malaysia', 'paperwork', 'students', 'uk'])
@@ -207,7 +206,7 @@ export function Share({ title }) {
 }
 
 export function InquiryForm({ destination = '' }) {
-  const { live, sendInquiry } = useStore()
+  const { live, sendInquiry, data: { settings } } = useStore()
   const [state, setState] = useState('')
   const submit = async (e) => {
     e.preventDefault()
@@ -232,7 +231,7 @@ export function InquiryForm({ destination = '' }) {
         </select>
       </label>
       <label>Intended degree level
-        <select name="level" required defaultValue=""><option value="">Select a level</option>{LEVELS.map((l) => <option key={l}>{l}</option>)}</select>
+        <select name="level" required defaultValue=""><option value="">Select a level</option>{settings.levels.map((l) => <option key={l}>{l}</option>)}</select>
       </label>
       <label className="full">Message or inquiry<textarea name="message" rows="4" required maxLength="5000" /></label>
       <div className="full">

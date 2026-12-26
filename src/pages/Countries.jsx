@@ -4,11 +4,11 @@ import { CountryCard, List, NewsCard, PageHead, SectionHead, Seo, UniversityCard
 import { NotFound } from './Info'
 
 export function Countries() {
-  const { live } = useStore()
+  const { live, data: { settings } } = useStore()
   return (
     <>
       <Seo title="Study in Countries" description="Compare study destinations: entry requirements, tuition fees, visas and intakes." />
-      <PageHead title="Study in Countries" text="Choose a destination to see its universities, entry requirements, costs and visa steps." />
+      <PageHead title="Study in Countries" text={settings.countriesText} />
       <div className="wrap section">
         <h2 className="sr">Destinations</h2>
         <div className="grid three">{live.countries.map((c) => <CountryCard key={c.id} c={c} />)}</div>
@@ -23,7 +23,7 @@ export function Countries() {
 
 export function Country() {
   const { id } = useParams()
-  const { live } = useStore()
+  const { live, data: { settings } } = useStore()
   const c = live.countries.find((x) => x.id === id)
   if (!c) return <NotFound />
   const name = withArticle(c.name)
@@ -62,7 +62,7 @@ export function Country() {
           <div id="visa" className="panel"><h3>Student visa requirements</h3><List items={c.visa} /></div>
           <div className="panel"><h3>Tuition fees</h3><p>{c.tuition}</p><h3>Available intakes</h3><ul className="chips">{c.intakes.map((i) => <li key={i}>{i}</li>)}</ul></div>
         </div>
-        <p className="notice gap">Visa rules change often. Confirm every requirement with the official embassy or immigration website before you apply.</p>
+        {settings.visaNotice && <p className="notice gap">{settings.visaNotice}</p>}
       </section>
 
       <section id="apply" className="section process"><div className="wrap">
@@ -81,16 +81,16 @@ export function Country() {
 }
 
 export function Visa() {
-  const { live } = useStore()
+  const { live, data: { settings } } = useStore()
   return (
     <>
       <Seo title="Student Visa" description="Student visa requirements by study destination." />
-      <PageHead title="Student Visa" text="What you will usually need, by destination." />
+      <PageHead title="Student Visa" text={settings.visaText} />
       <nav className="subnav" aria-label="Destinations"><div className="wrap">
         {live.countries.map((c) => <a key={c.id} href={`#${c.id}`}>{c.flag && <img src={c.flag} alt="" className="flag" />}{c.name}</a>)}
       </div></nav>
       <div className="wrap section">
-        <p className="notice">Visa rules change often. Always confirm the current requirements with the official embassy or immigration authority before you apply or pay.</p>
+        {settings.visaNotice && <p className="notice">{settings.visaNotice}</p>}
         <div className="grid two gap">
           {live.countries.map((c) => (
             <section key={c.id} id={c.id} className="panel visa-card">

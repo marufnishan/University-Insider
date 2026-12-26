@@ -1,6 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '../store'
-import { LEVELS, SUBJECTS } from '../data/seed'
 import { CountryCard, Deadlines, GuideCard, InquiryForm, NewsCard, SectionHead, Seo, UniversityCard } from '../components/ui'
 import { BreakingBar } from '../components/Layout'
 import { SpotlightCard } from './Spotlight'
@@ -8,7 +7,7 @@ import { SpotlightCard } from './Spotlight'
 const featured = (list) => list.filter((i) => i.featured)
 
 function Finder() {
-  const { live } = useStore()
+  const { live, options } = useStore()
   const navigate = useNavigate()
   const submit = (e) => {
     e.preventDefault()
@@ -21,10 +20,10 @@ function Finder() {
         <select name="country"><option value="">Any country</option>{live.countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
       </label>
       <label>Degree level
-        <select name="level"><option value="">Any level</option>{LEVELS.map((l) => <option key={l}>{l}</option>)}</select>
+        <select name="level"><option value="">Any level</option>{options.levels.map((l) => <option key={l}>{l}</option>)}</select>
       </label>
       <label>Subject
-        <select name="subject"><option value="">Any subject</option>{SUBJECTS.map((x) => <option key={x}>{x}</option>)}</select>
+        <select name="subject"><option value="">Any subject</option>{options.subjects.map((x) => <option key={x}>{x}</option>)}</select>
       </label>
       <button className="btn">Search universities</button>
     </form>
@@ -89,7 +88,7 @@ export default function Home() {
       </section>}
 
       <section className="section grey"><div className="wrap"><div className="consult">
-        <div className="consult-side"><img src="/images/friends.jpg" alt="" loading="lazy" /><div><h2>Talk through your plans</h2><p>Tell us where you would like to study and what you need help with. We can guide you on destinations, applications and visa preparation.</p></div></div>
+        <div className="consult-side">{s.consultImage && <img src={s.consultImage} alt="" loading="lazy" />}<div><h2>{s.consultTitle}</h2><p>{s.consultText}</p></div></div>
         <InquiryForm />
       </div></div></section>
     </>
