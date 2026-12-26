@@ -116,6 +116,7 @@ function Collection({ list }) {
   const toggle = (item, change) => setError(save(list, { ...item, ...change }) ? '' : FULL)
   return (
     <>
+      <Seo title={`${label} | Admin`} noindex />
       <div className="admin-head"><h1>{label}</h1><Link className="btn" to={`/admin/${list}/new`}>Add {one}</Link></div>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="table"><table>
@@ -156,6 +157,7 @@ function Editor({ list }) {
   }
   return (
     <>
+      <Seo title={`${existing ? 'Edit' : 'Add'} ${one} | Admin`} noindex />
       <div className="admin-head"><h1>{existing ? `Edit ${one}` : `Add ${one}`}</h1><Link to={`/admin/${list}`}>Cancel</Link></div>
       <form className="form editor" onSubmit={submit}>
         {fields.map((f) => <Field key={f[0]} field={f} value={values[f[0]]} onChange={(v) => setValues((s) => ({ ...s, [f[0]]: v }))} />)}
@@ -178,6 +180,7 @@ function Settings() {
   }
   return (
     <form className="form editor" onSubmit={submit}>
+      <Seo title="Homepage & contact | Admin" noindex />
       <h1>Homepage & contact</h1>
       {SETTINGS.map(([heading, fields]) => (
         <section key={heading}><h2>{heading}</h2>{fields.map((f) => <Field key={f[0]} field={f} value={values[f[0]]} onChange={(v) => { setMsg(''); setValues((s) => ({ ...s, [f[0]]: v })) }} />)}</section>
@@ -189,8 +192,10 @@ function Settings() {
 
 function Inquiries() {
   const { data, save, remove } = useStore()
+  const [confirm, setConfirm] = useState(null)
   return (
     <>
+      <Seo title="Student inquiries | Admin" noindex />
       <h1>Student inquiries</h1>
       {!data.inquiries.length && <p>No inquiries yet. Messages sent through the contact form in this browser appear here.</p>}
       {data.inquiries.map((q) => (
@@ -199,7 +204,9 @@ function Inquiries() {
           <p><a href={`mailto:${q.email}`}>{q.email}</a>, {q.phone}</p>
           <p>{q.destination}, {q.level}, {new Date(q.date).toLocaleString('en-GB')}</p>
           <p className="message">{q.message}</p>
-          <div className="row-actions"><button className="link" onClick={() => save('inquiries', { ...q, handled: !q.handled })}>{q.handled ? 'Reopen' : 'Mark as handled'}</button><button className="link danger" onClick={() => remove('inquiries', q.id)}>Delete</button></div>
+          <div className="row-actions"><button className="link" onClick={() => save('inquiries', { ...q, handled: !q.handled })}>{q.handled ? 'Reopen' : 'Mark as handled'}</button>{confirm === q.id
+            ? <><button className="link danger" onClick={() => { remove('inquiries', q.id); setConfirm(null) }}>Confirm delete</button><button className="link" onClick={() => setConfirm(null)}>Cancel</button></>
+            : <button className="link danger" onClick={() => setConfirm(q.id)}>Delete</button>}</div>
         </article>
       ))}
       <h2>Newsletter subscribers ({data.subscribers.length})</h2>
@@ -231,6 +238,7 @@ function Backup() {
   }
   return (
     <>
+      <Seo title="Backup | Admin" noindex />
       <h1>Backup</h1>
       <p>Download a copy of all content, or restore one. Restoring replaces everything currently saved.</p>
       <div className="backup">
@@ -249,7 +257,13 @@ function Dashboard() {
   const { data } = useStore()
   return (
     <>
+      <Seo title="Dashboard | Admin" noindex />
       <h1>Dashboard</h1>
+      <div className="quick-actions">
+        <Link className="btn" to="/admin/news/new">Add news article</Link>
+        <Link className="btn light" to="/admin/universities/new">Add university</Link>
+        <Link className="btn light" to="/admin/settings">Edit homepage</Link>
+      </div>
       <div className="tiles">
         {Object.entries(SCHEMAS).map(([k, s]) => {
           const drafts = data[k].filter((i) => i.status !== 'published').length
@@ -264,7 +278,6 @@ function Dashboard() {
 export default function Admin() {
   return (
     <div className="admin">
-      <Seo title="Admin" />
       <aside>
         <Link to="/" className="back">View website</Link>
         <nav aria-label="Admin">

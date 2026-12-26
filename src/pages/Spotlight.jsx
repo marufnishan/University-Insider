@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { useStore } from '../store'
-import { Emblem, List, PageHead, Seo, Share } from '../components/ui'
+import { Emblem, List, PageHead, SectionHead, Seo, Share } from '../components/ui'
 import { NotFound } from './Info'
 
 export function ProfileCard({ p, compact }) {
@@ -25,30 +25,35 @@ export function Spotlight() {
     <>
       <Seo title="Academic Spotlight" description="Researchers, professors and scientists making a difference around the world." />
       <PageHead title="Academic Spotlight" text="Researchers, professors and scientists whose work is making a difference around the world." />
-      <div className="wrap section grid two">{live.profiles.map((p) => <ProfileCard key={p.id} p={p} />)}</div>
+      <div className="section grey"><div className="wrap">
+        <h2 className="sr">Featured profiles</h2>
+        <div className="grid two">{live.profiles.map((p) => <div key={p.id} className="panel"><ProfileCard p={p} /></div>)}</div>
+      </div></div>
     </>
   )
 }
 
 export function Profile() {
   const { id } = useParams()
-  const p = useStore().live.profiles.find((x) => x.id === id)
+  const { live } = useStore()
+  const p = live.profiles.find((x) => x.id === id)
   if (!p) return <NotFound />
+  const others = live.profiles.filter((x) => x.id !== id).slice(0, 2)
   return (
     <>
-      <Seo title={p.name} description={p.bio} />
-      <div className="wrap section detail">
-        <div className="prose">
-          <h1>{p.name}</h1><p>{p.bio}</p>
-          <h2>Notable achievements and research</h2><List items={p.achievements} />
-          <Share key={p.id} title={p.name} />
-        </div>
-        <aside className="facts">
-          <Emblem src={p.photo} name={p.name} round />
-          <dl><div><dt>Position</dt><dd>{p.designation}</dd></div><div><dt>University</dt><dd>{p.university}</dd></div><div><dt>Research field</dt><dd>{p.field}</dd></div></dl>
-          <Link to="/spotlight">All profiles</Link>
-        </aside>
+      <Seo title={p.name} description={p.bio} image={p.photo} />
+      <section className="page-head profile-head"><div className="wrap">
+        <Emblem src={p.photo} name={p.name} round />
+        <div><h1>{p.name}</h1><p>{p.designation}, {p.university}</p><span className="pill gold">{p.field}</span></div>
+      </div></section>
+      <div className="wrap section split">
+        <div><h2>Biography</h2><p className="lede">{p.bio}</p><Share key={p.id} title={p.name} /></div>
+        <div className="panel tint"><h2>Notable achievements and research</h2><List items={p.achievements} /></div>
       </div>
+      {others.length > 0 && <section className="section grey"><div className="wrap">
+        <SectionHead title="More from the spotlight" to="/spotlight" link="All profiles" />
+        <div className="grid two">{others.map((x) => <div key={x.id} className="panel"><ProfileCard p={x} /></div>)}</div>
+      </div></section>}
     </>
   )
 }

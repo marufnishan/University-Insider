@@ -46,6 +46,7 @@ function Header() {
     ['Contact Us', '/contact'],
   ]
 
+  const query = location.pathname === '/search' ? new URLSearchParams(location.search).get('q') ?? '' : ''
   const submit = (e) => {
     e.preventDefault()
     const q = new FormData(e.currentTarget).get('q').trim()
@@ -57,7 +58,7 @@ function Header() {
       <div className="wrap header-top">
         <Logo />
         <form className="site-search" role="search" onSubmit={submit}>
-          <input type="search" name="q" placeholder="Search countries, universities, news" aria-label="Search the website" />
+          <input key={query} defaultValue={query} type="search" name="q" placeholder="Search countries, universities, news" aria-label="Search the website" />
           <button>Search</button>
         </form>
         <button className="menu-toggle" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
@@ -69,7 +70,7 @@ function Header() {
               onPointerEnter={(e) => e.pointerType === 'mouse' && !open && setMenu(items ? to : null)}
               onPointerLeave={(e) => e.pointerType === 'mouse' && !open && setMenu(null)}
               onBlur={(e) => !open && !e.currentTarget.contains(e.relatedTarget) && setMenu(null)}>
-              <NavLink to={to} end={to === '/'}>{label}</NavLink>
+              <NavLink to={to} end={to === '/'} className={({ isActive }) => (isActive || (to === '/resources' && location.pathname.startsWith('/guides/')) ? 'active' : undefined)}>{label}</NavLink>
               {items && (
                 <>
                   <button className="caret" aria-label={`${label} submenu`} aria-expanded={menu === to} onClick={() => setMenu(menu === to ? null : to)}>
@@ -170,9 +171,11 @@ export default function Layout({ children }) {
       <main id="content">{children}</main>
       <Footer />
       {/* Until a number is set in the admin panel, the button leads to the contact page. */}
-      {whatsapp
-        ? <a className="whatsapp" href={whatsappUrl(whatsapp)} target="_blank" rel="noreferrer"><ChatIcon />WhatsApp</a>
-        : <Link className="whatsapp" to="/contact"><ChatIcon />WhatsApp</Link>}
+      <aside aria-label="Quick contact">
+        {whatsapp
+          ? <a className="whatsapp" href={whatsappUrl(whatsapp)} target="_blank" rel="noreferrer"><ChatIcon /><span>WhatsApp</span></a>
+          : <Link className="whatsapp" to="/contact"><ChatIcon /><span>WhatsApp</span></Link>}
+      </aside>
     </>
   )
 }

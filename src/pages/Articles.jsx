@@ -20,6 +20,7 @@ export function News() {
           <label>Topic<select value={category} onChange={(e) => set('category', e.target.value)}><option value="">All topics</option>{NEWS_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
           <label>Country<select value={country} onChange={(e) => set('country', e.target.value)}><option value="">All countries</option>{live.countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         </form>
+        <h2 className="sr">Articles</h2>
         {items.length ? <div className="grid three">{items.map((n) => <NewsCard key={n.id} item={n} />)}</div> : <p className="notice">No updates match these filters yet.</p>}
       </div>
     </>
@@ -29,7 +30,7 @@ export function News() {
 function ArticleBody({ item, meta, children }) {
   return (
     <>
-      <Seo title={item.title} description={item.excerpt} />
+      <Seo title={item.title} description={item.excerpt} image={item.image} />
       <article className="wrap section article">
         <p className="tag">{item.category ?? item.topic}</p>
         <h1>{item.title}</h1>
@@ -76,11 +77,12 @@ export function Resources() {
     <>
       <Seo title="Student Resources" description="Study abroad guides, scholarships and upcoming application deadlines." />
       <PageHead title="Student Resources" text="Guides, scholarships and deadlines to help you plan your application." />
+      <nav className="subnav" aria-label="On this page"><div className="wrap"><a href="#guides">Study abroad guides</a><a href="#scholarships">Scholarships</a><a href="#deadlines">Upcoming deadlines</a></div></nav>
       <section id="guides" className="wrap section"><SectionHead title="Study abroad guides" /><div className="grid three">{live.guides.map((g) => <GuideCard key={g.id} g={g} />)}</div></section>
       <section id="scholarships" className="section grey"><div className="wrap">
         <SectionHead title="Scholarships" />
         <div className="grid three">{live.scholarships.map((s) => (
-          <article key={s.id} id={s.id} className="panel">
+          <article key={s.id} id={s.id} className="panel scholarship">
             <h3>{s.title}</h3><p>{s.description}</p>
             <dl><div><dt>Country</dt><dd>{countryName(s.country)}</dd></div><div><dt>Level</dt><dd>{s.level}</dd></div><div><dt>Value</dt><dd>{s.value}</dd></div>{s.deadline && <div><dt>Deadline</dt><dd>{formatDate(s.deadline)}</dd></div>}</dl>
             {s.url && <a className="btn" href={s.url} target="_blank" rel="noreferrer">Official details<span className="sr">: {s.title}</span></a>}

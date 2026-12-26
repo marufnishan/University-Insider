@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useStore } from '../store'
 import { LEVELS } from '../data/seed'
+
+// Built-in photographs have an 800px version in /images/sm for cards. Uploaded images are used as they are.
+const SMALL = new Set(['books', 'campus-1', 'campus-2', 'campus-3', 'canada', 'columns', 'friends', 'germany', 'hungary', 'italy', 'lecture', 'library', 'malaysia', 'paperwork', 'students', 'uk'])
+export const small = (src) => {
+  const name = /^\/images\/([\w-]+)\.jpg$/.exec(src)?.[1]
+  return SMALL.has(name) ? `/images/sm/${name}.webp` : src
+}
+
+// "the United Kingdom", but "Canada"
+export const withArticle = (name) => (/^(United |Netherlands|Philippines|Maldives|Czech Republic)/.test(name) ? `the ${name}` : name)
 
 export const formatDate = (d) => {
   const date = new Date(`${d}T00:00:00`)
@@ -9,12 +19,45 @@ export const formatDate = (d) => {
 }
 export const formatFee = (fee) => (typeof fee === 'number' ? `US$${fee.toLocaleString('en-US')} per year` : 'Contact university')
 
-export function Seo({ title, description }) {
+const DESCRIPTION = 'Explore universities, international student updates and study abroad opportunities from one trusted platform.'
+
+const setTag = (selector, create, attr, value) => {
+  let el = document.head.querySelector(selector)
+  if (!el) {
+    el = document.createElement(create[0])
+    el.setAttribute(create[1], create[2])
+    document.head.append(el)
+  }
+  el.setAttribute(attr, value)
+}
+const setMeta = (key, name, value) => setTag(`meta[${key}="${name}"]`, ['meta', key, name], 'content', value)
+
+export function Seo({ title, description = DESCRIPTION, image, noindex }) {
+  const { pathname } = useLocation()
   useEffect(() => {
-    document.title = title ? `${title} | University Insider` : 'University Insider | Your Gateway to Global Education'
-    if (description) document.querySelector('meta[name="description"]').content = description
-  }, [title, description])
+    const full = title ? `${title} | University Insider` : 'University Insider | Your Gateway to Global Education'
+    const url = window.location.origin + pathname
+    document.title = full
+    setMeta('name', 'description', description)
+    setMeta('name', 'robots', noindex ? 'noindex' : 'index, follow')
+    setMeta('property', 'og:title', full)
+    setMeta('property', 'og:description', description)
+    setMeta('property', 'og:url', url)
+    setMeta('property', 'og:image', new URL(image && !image.startsWith('data:') ? image : '/images/graduation.jpg', window.location.origin).href)
+    setMeta('name', 'twitter:card', 'summary_large_image')
+    setTag('link[rel="canonical"]', ['link', 'rel', 'canonical'], 'href', url)
+  }, [title, description, image, noindex, pathname])
   return null
+}
+
+export function QuickLinks() {
+  return (
+    <div className="grid three quick">
+      <Link to="/visa"><b>Student visa requirements</b><span>See what each destination usually asks for.</span></Link>
+      <Link to="/universities"><b>University directory</b><span>Filter by country, subject, fee and intake.</span></Link>
+      <Link to="/resources#scholarships"><b>Scholarships and deadlines</b><span>Check what is open and when it closes.</span></Link>
+    </div>
+  )
 }
 
 export function PageHead({ title, text, image, flag, children }) {
@@ -44,11 +87,11 @@ export const List = ({ items, ordered }) => {
   return <Tag className={ordered ? 'steps' : 'checks'}>{items.map((i, n) => <li key={n}>{i}</li>)}</Tag>
 }
 
-export function NewsCard({ item, lead }) {
+export function NewsCard({ item, lead, wide }) {
   const { countryName } = useStore()
   return (
-    <article className={lead ? 'news-card lead' : 'news-card'}>
-      <div className="thumb"><img src={item.image} alt="" loading="lazy" /></div>
+    <article className={lead ? 'news-card lead' : wide ? 'news-card wide' : 'news-card'}>
+      <div className="thumb"><img src={lead ? item.image : small(item.image)} alt="" loading="lazy" /></div>
       <div>
         <p className="tag">{item.category}</p>
         <h3><Link to={`/news/${item.id}`}>{item.title}</Link></h3>
@@ -63,7 +106,7 @@ export function NewsCard({ item, lead }) {
 export function CountryCard({ c }) {
   return (
     <article className="country-card">
-      <img src={c.image} alt="" loading="lazy" />
+      <img src={small(c.image)} alt="" loading="lazy" />
       <div>
         <h3>{c.flag && <img src={c.flag} alt="" className="flag" />}{c.name}</h3>
         <p>{c.intro}</p>
@@ -83,7 +126,7 @@ export function UniversityCard({ u }) {
   return (
     <article className="uni-card">
       <div className="thumb cover">
-        <img src={u.image} alt="" loading="lazy" />
+        <img src={small(u.image)} alt="" loading="lazy" />
         {u.ranking && <span className="rank">World ranking #{u.ranking}</span>}
       </div>
       <div className="uni-body">
@@ -103,7 +146,7 @@ export function UniversityCard({ u }) {
 export function GuideCard({ g }) {
   return (
     <article className="guide-card">
-      <div className="thumb"><img src={g.image} alt="" loading="lazy" /></div>
+      <div className="thumb"><img src={small(g.image)} alt="" loading="lazy" /></div>
       <p className="tag">{g.topic}</p>
       <h3><Link to={`/guides/${g.id}`}>{g.title}</Link></h3>
       <p>{g.excerpt}</p>

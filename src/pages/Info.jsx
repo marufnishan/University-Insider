@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store'
-import { InquiryForm, PageHead, SectionHead, Seo } from '../components/ui'
+import { InquiryForm, PageHead, QuickLinks, SectionHead, Seo, small } from '../components/ui'
 import { SocialLinks, whatsappUrl } from '../components/Layout'
 
 const OBJECTIVES = [
@@ -47,7 +47,7 @@ export function About() {
         <SectionHead title="Our student guidance services" text="Start with the topic you need help with." />
         <div className="grid services">{SERVICES.map(([title, text, to, link, image]) => (
           <article key={title} className="service">
-            <div className="thumb"><img src={`/images/${image}.jpg`} alt="" loading="lazy" /></div>
+            <div className="thumb"><img src={small(`/images/${image}.jpg`)} alt="" loading="lazy" /></div>
             <div><h3>{title}</h3><p>{text}</p><Link className="more" to={to}>{link}</Link></div>
           </article>
         ))}</div>
@@ -70,7 +70,7 @@ export function About() {
             </article>
           ))}</div>
         ) : <p>Team profiles are coming soon.</p>}
-        <div className="about-cta">
+        <div className="cta-strip">
           <div><h2>Have a question about studying abroad?</h2><p>Tell us where you would like to go and what you need help with.</p></div>
           <Link className="btn gold" to="/contact">Contact us</Link>
         </div>
@@ -125,11 +125,7 @@ export function Contact() {
         </div>
         <section className="wrap section">
           <h2>Find an answer now</h2>
-          <div className="grid three quick">
-            <Link to="/visa"><b>Student visa requirements</b><span>See what each destination usually asks for.</span></Link>
-            <Link to="/universities"><b>University directory</b><span>Filter by country, subject, fee and intake.</span></Link>
-            <Link to="/resources#scholarships"><b>Scholarships and deadlines</b><span>Check what is open and when it closes.</span></Link>
-          </div>
+          <QuickLinks />
         </section>
       </div>
     </>
@@ -154,11 +150,11 @@ export function Search() {
   ]
   return (
     <>
-      <Seo title={q ? `Search: ${q}` : 'Search'} />
-      <PageHead title={q ? `Results for “${q}”` : 'Search'} text={q ? `${results.length} found` : 'Type a word in the search bar above.'} />
+      <Seo title={q ? `Search: ${q}` : 'Search'} noindex />
+      <PageHead title={q ? `Results for “${q}”` : 'Search'} text={q ? `${results.length} ${results.length === 1 ? 'result' : 'results'} found` : 'Type a word in the search bar above.'} />
       <div className="wrap section">
-        {q && !results.length && <p className="notice">Nothing matched. Try a country, a subject or a university name.</p>}
-        <ul className="results">{results.map((r) => <li key={r.type + r.to}><span className="pill">{r.type}</span><div><Link to={r.to}>{r.title}</Link><p>{r.text}</p></div></li>)}</ul>
+        {!results.length && <>{q && <p className="notice">Nothing matched. Try a country, a subject or a university name.</p>}<h2 className="gap">Popular pages</h2><QuickLinks /></>}
+        {results.length > 0 && <ul className="results">{results.map((r) => <li key={r.type + r.to}><span className="pill">{r.type}</span><div><Link to={r.to}>{r.title}</Link><p>{r.text}</p></div></li>)}</ul>}
       </div>
     </>
   )
@@ -176,5 +172,5 @@ export function Legal({ page }) {
 }
 
 export function NotFound() {
-  return <><Seo title="Page not found" /><PageHead title="Page not found" text="This page may have moved, or it is not published." /><div className="wrap section"><Link className="btn" to="/">Go to the homepage</Link></div></>
+  return <><Seo title="Page not found" noindex /><PageHead title="Page not found" text="This page may have moved, or it is not published."><Link className="btn gold gap" to="/">Go to the homepage</Link></PageHead><div className="wrap section"><h2>Popular pages</h2><QuickLinks /></div></>
 }
