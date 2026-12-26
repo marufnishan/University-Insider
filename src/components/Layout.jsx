@@ -163,7 +163,7 @@ function Footer() {
         </ul><Link className="btn outline" to="/contact">Book a consultation</Link></div>
       </div>
       <div className="footer-base"><div className="wrap">
-        <p>© {new Date().getFullYear()} University Insider. All rights reserved.</p>
+        <p>© {Math.max(2027, new Date().getFullYear())} University Insider. All rights reserved.</p>
         <ul><li><Link to="/privacy">Privacy Policy</Link></li><li><Link to="/terms">Terms and Conditions</Link></li><li><Link to="/disclaimer">Disclaimer</Link></li></ul>
       </div></div>
     </footer>
